@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicFix | Better Cities Start With Us</title>
+  <meta name="description" content="Report public infrastructure problems, track their progress and help build cleaner, safer and smarter communities." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Wix+Madefor+Display:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ---------- Design tokens (taken from the Figma frame) ---------- */
+    :root {
+      --bg-deep: #011411;
+      --bg-panel: #0b2823;
+      --glass: rgba(11, 40, 35, 0.6);
+      --glass-strong: rgba(11, 40, 35, 0.72);
+      --border: #274d45;
+      --text: #ffffff;
+      --text-muted: #bdc9c5;
+      --accent: #72d8c3;
+      --accent-strong: #0b8a78;
+      --accent-ink: #00382f;
+      --orange: #f97316;
+      --green: #10b981;
+      --yellow: #facc15;
+      --sky: #38bdf8;
+      --radius-pill: 9999px;
+      --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      --shadow-glow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      --font-display: "Wix Madefor Display", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --icon-font: "Material Symbols Outlined";
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--text);
+      background-color: var(--bg-deep);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Full-screen immersive stage with the layered radial glows from Figma */
+    .stage {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(114, 216, 195, 0.26) 0, rgba(114, 216, 195, 0) 42%),
+        radial-gradient(circle at 20% 25%, rgba(4, 78, 59, 0.45) 0, rgba(4, 78, 59, 0) 55%),
+        radial-gradient(circle at 82% 72%, rgba(11, 79, 138, 0.28) 0, rgba(11, 79, 138, 0) 55%),
+        radial-gradient(ellipse at 50% 50%, rgba(11, 138, 120, 0.36) 0%, rgba(6, 79, 69, 0.68) 36%, rgba(4, 50, 43, 0.84) 54%, rgba(1, 20, 17, 1) 72%);
+    }
+
+    /* Subtle star-dust texture */
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, rgba(114, 216, 195, 0.5), transparent),
+        radial-gradient(1px 1px at 68% 12%, rgba(255, 255, 255, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 88% 40%, rgba(114, 216, 195, 0.45), transparent),
+        radial-gradient(1px 1px at 30% 82%, rgba(255, 255, 255, 0.3), transparent),
+        radial-gradient(1.5px 1.5px at 54% 68%, rgba(114, 216, 195, 0.35), transparent),
+        radial-gradient(1px 1px at 76% 90%, rgba(255, 255, 255, 0.25), transparent);
+      pointer-events: none;
+    }
+
+    .icon {
+      font-family: var(--icon-font);
+      font-weight: 400;
+      font-style: normal;
+      font-size: 20px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: "liga";
+      font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* ---------- Header / floating glass navigation ---------- */
+    .header {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px 32px 0;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 9px 25px;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 40, 35, 0.6);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 138, 120, 0.3);
+      border: 1px solid rgba(114, 216, 195, 0.4);
+      color: var(--accent);
+    }
+
+    .brand-mark .icon { font-size: 20px; }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.1px;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 3px 0 1px;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible,
+    .nav-links a.active { color: var(--text); }
+
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-body);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .pill:active { transform: scale(0.98); }
+    .pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .pill-ghost {
+      background: rgba(16, 52, 46, 0.7);
+      color: var(--text);
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      padding: 9px 17px;
+    }
+
+    .pill-ghost:hover { background: rgba(16, 52, 46, 0.95); }
+
+    .pill-accent {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      padding: 8px 16px;
+    }
+
+    .pill-accent:hover { background: #8fe3d1; }
+
+    .menu-toggle {
+      display: none;
+      background: rgba(16, 52, 46, 0.7);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ---------- Main 3-column composition ---------- */
+    .hero {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+      align-items: center;
+    }
+
+    /* LEFT column: headline, CTAs, badge */
+    .col-left {
+      grid-column: 1 / span 4;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .headline-group {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 64px;
+      line-height: 68px;
+      letter-spacing: -1.5px;
+      color: var(--text);
+    }
+
+    .h1 .accent { color: var(--accent); display: block; }
+
+    .lead {
+      margin: 0;
+      max-width: 448px;
+      font-size: 16px;
+      line-height: 26px;
+      color: var(--text-muted);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    .btn-primary {
+      height: 48px;
+      padding: 0 24px 0 8px;
+      background: #ffffff;
+      color: #011411;
+      border: none;
+      font-size: 14px;
+      letter-spacing: 0.1px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-primary:hover { background: #e8f7f3; }
+
+    .btn-primary .btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-strong);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary .btn-icon .icon { font-size: 18px; }
+
+    .btn-secondary {
+      height: 48px;
+      padding: 0 25px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      color: var(--text);
+      font-size: 14px;
+      letter-spacing: 0.1px;
+    }
+
+    .btn-secondary:hover { background: var(--glass-strong); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 9px 17px;
+      border-radius: 24px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: var(--shadow-glow);
+      width: fit-content;
+      max-width: 100%;
+      margin-top: 8px;
+    }
+
+    .badge-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 20px;
+      background: rgba(4, 78, 59, 0.6);
+      border: 1px solid rgba(114, 216, 195, 0.3);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .badge-kicker {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--accent);
+      line-height: 14px;
+    }
+
+    .badge-text {
+      display: block;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* CENTER column: 3D-style smart-city stage (CSS/SVG stand-in for the Figma illustration) */
+    .col-center {
+      grid-column: 5 / span 4;
+      position: relative;
+      height: 560px;
+      min-height: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .city-glow {
+      position: absolute;
+      width: 384px;
+      height: 384px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(114, 216, 195, 0.3) 0%, rgba(63, 177, 158, 0.3) 20%, rgba(11, 138, 120, 0.35) 40%, rgba(11, 138, 120, 0) 72%);
+      filter: blur(42px);
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .city {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 389 / 386;
+    }
+
+    .city svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Floating glass markers orbiting the city */
+    .marker {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(16, 52, 46, 0.78) 0%, rgba(1, 20, 17, 0.88) 100%);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 -4px 10px rgba(11, 138, 120, 0.25);
+      color: var(--accent);
+    }
+
+    .marker .icon { font-size: 18px; }
+
+    .marker-1 { width: 52px; height: 52px; border-radius: 24px; left: 14%; top: 26%; color: var(--orange); border-color: rgba(249, 115, 22, 0.5); }
+    .marker-2 { width: 57px; height: 55px; border-radius: 24px; right: 22%; top: 6%; color: var(--yellow); border-color: rgba(250, 204, 21, 0.5); }
+    .marker-3 { width: 54px; height: 55px; border-radius: 24px; left: 2%; bottom: 26%; color: var(--green); border-color: rgba(16, 185, 129, 0.5); }
+    .marker-4 { width: 59px; height: 58px; border-radius: 24px; right: 4%; bottom: 22%; color: var(--sky); border-color: rgba(56, 189, 248, 0.5); }
+    .marker-5 { width: 43px; height: 42px; left: 50%; top: 0%; transform: translateX(-50%); color: var(--accent); border-color: rgba(114, 216, 195, 0.5); }
+    .marker-6 { width: 46px; height: 45px; right: 4%; bottom: 46%; color: var(--orange); border-color: rgba(249, 115, 22, 0.4); }
+
+    /* RIGHT column: issue category carousel + display type */
+    .col-right {
+      grid-column: 9 / span 4;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      min-width: 0;
+    }
+
+    .carousel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .carousel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .arrows {
+      display: flex;
+      gap: 4px;
+    }
+
+    .arrow-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(11, 40, 35, 0.7);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .arrow-btn:hover { background: rgba(11, 40, 35, 0.95); }
+    .arrow-btn .icon { font-size: 16px; }
+
+    .track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+
+    .track::-webkit-scrollbar { display: none; }
+
+    .card {
+      flex: 0 0 calc((100% - 16px) / 2);
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 17px;
+      border-radius: 24px;
+      background: rgba(11, 40, 35, 0.65);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      color: var(--text);
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover { transform: translateY(-2px); }
+    .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .card.is-selected { border-color: var(--orange); }
+
+    .card-art {
+      height: 96px;
+      border-radius: 20px;
+      background: rgba(1, 14, 12, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-art .icon {
+      font-size: 44px;
+      color: var(--card-color, var(--accent));
+      filter: drop-shadow(0 0 12px var(--card-glow, rgba(114, 216, 195, 0.5)));
+    }
+
+    .card-kicker {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--card-color, var(--accent));
+    }
+
+    .card-title {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--text-muted);
+    }
+
+    .detail-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 17px;
+      border-radius: 24px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+
+    .detail-title {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--text);
+      margin: 0 0 4px;
+    }
+
+    .detail-desc {
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--text-muted);
+      margin: 0;
+      max-width: 170px;
+    }
+
+    .btn-report-cat {
+      height: 32px;
+      padding: 0 16px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: none;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-report-cat:hover { background: #8fe3d1; }
+    .btn-report-cat .icon { font-size: 16px; }
+
+    .display-type {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      padding-top: 8px;
+    }
+
+    .display-type h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 48px;
+      line-height: 54px;
+      letter-spacing: -1px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .display-type h2 span { color: var(--accent); display: block; }
+
+    /* ---------- Report form (modal) ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(1, 20, 17, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.is-open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      padding: 28px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(16, 52, 46, 0.96), rgba(1, 20, 17, 0.98));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(11, 40, 35, 0.8);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal h2 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 32px;
+      line-height: 38px;
+      letter-spacing: -0.5px;
+    }
+
+    .modal h2 span { color: var(--accent); }
+
+    .modal-sub {
+      margin: 0 0 22px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(1, 14, 12, 0.7);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field select option { background: #0b2823; color: #ffffff; }
+
+    .field textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder { color: rgba(189, 201, 197, 0.55); }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(114, 216, 195, 0.18);
+    }
+
+    .field.has-error input,
+    .field.has-error select,
+    .field.has-error textarea { border-color: #f87171; }
+
+    .field-error {
+      min-height: 16px;
+      font-size: 12px;
+      color: #fca5a5;
+    }
+
+    .char-count {
+      align-self: flex-end;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .form-footer {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-status {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 22px;
+    }
+
+    .form-status.is-visible { display: block; }
+
+    .form-status.success {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    .form-status.error {
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+
+    .submit-btn {
+      height: 48px;
+      width: 100%;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: none;
+      font-size: 14px;
+      letter-spacing: 0.1px;
+    }
+
+    .submit-btn:hover:not(:disabled) { background: #8fe3d1; }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .form-note {
+      margin: 0;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1200px) {
+      .h1 { font-size: 52px; line-height: 56px; }
+      .display-type h2 { font-size: 40px; line-height: 46px; }
+    }
+
+    @media (max-width: 1024px) {
+      .nav-links { display: none; }
+      .menu-toggle { display: inline-flex; }
+
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 32px 24px 48px;
+        gap: 48px;
+      }
+
+      .col-left,
+      .col-center,
+      .col-right {
+        grid-column: 1 / -1;
+      }
+
+      .col-center {
+        height: auto;
+        min-height: 0;
+        padding: 16px 0;
+      }
+
+      .display-type { align-items: flex-start; text-align: left; }
+      .display-type h2 { white-space: normal; }
+    }
+
+    @media (max-width: 640px) {
+      .header { padding: 16px 16px 0; }
+      .nav { padding: 8px 12px 8px 16px; }
+      .nav-actions .pill-ghost { display: none; }
+      .brand { font-size: 18px; }
+
+      .hero { padding: 24px 16px 40px; }
+
+      .h1 { font-size: 40px; line-height: 44px; letter-spacing: -1px; }
+      .lead { font-size: 15px; line-height: 24px; }
+      .cta-row { flex-direction: column; align-items: stretch; }
+      .cta-row .pill { width: 100%; }
+      .btn-primary, .btn-secondary { justify-content: center; }
+
+      .badge-text { white-space: normal; }
+
+      .card { flex: 0 0 78%; }
+
+      .detail-bar { flex-direction: column; align-items: flex-start; }
+      .btn-report-cat { width: 100%; justify-content: center; }
+      .detail-desc { max-width: none; }
+
+      .display-type h2 { font-size: 34px; line-height: 40px; }
+
+      .city-glow { width: 300px; height: 300px; }
+      .marker { transform: scale(0.85); }
+      .marker-1 { left: 4%; }
+      .marker-2 { right: 6%; }
+      .marker-3 { left: 0; }
+      .marker-4 { right: 0; }
+
+      .modal { padding: 22px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .modal h2 { font-size: 26px; line-height: 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+
+    <!-- Header: floating glassmorphism navigation -->
+    <header class="header">
+      <nav class="nav" aria-label="Primary">
+        <a class="brand" href="#home" aria-label="CivicFix home">
+          <span class="brand-mark"><span class="icon" aria-hidden="true">location_on</span></span>
+          <span>CivicFix</span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="#home" class="active">Home</a></li>
+          <li><a href="#explore">Explore Issues</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#impact">Impact</a></li>
+          <li><a href="#about">About Us</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a class="pill pill-ghost" href="#contact">Contact Us</a>
+          <a class="pill pill-accent" href="#login">Login</a>
+          <button class="menu-toggle" type="button" aria-label="Open menu">
+            <span class="icon" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main 3-column composition -->
+    <main class="hero" id="home">
+
+      <!-- LEFT: headline, CTAs, community badge -->
+      <section class="col-left" aria-labelledby="hero-title">
+        <div class="headline-group">
+          <h1 class="h1" id="hero-title">
+            Better Cities
+            <span class="accent">Start With</span>
+            <span class="accent">Us.</span>
+          </h1>
+          <p class="lead">
+            Report public infrastructure problems, track their progress and help build cleaner, safer and smarter communities.
+          </p>
+        </div>
+
+        <div class="cta-row">
+          <button class="pill btn-primary" type="button" id="open-report">
+            <span class="btn-icon"><span class="icon" aria-hidden="true">add</span></span>
+            <span>Report an Issue</span>
+          </button>
+          <a class="pill btn-secondary" href="#explore">Explore Community</a>
+        </div>
+
+        <div class="badge">
+          <span class="badge-icon"><span class="icon" aria-hidden="true">diversity_3</span></span>
+          <span>
+            <span class="badge-kicker">Community powered</span>
+            <span class="badge-text">Building Better Cities Together</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- CENTER: smart-city visualization -->
+      <section class="col-center" aria-label="Smart city illustration">
+        <div class="city-glow" aria-hidden="true"></div>
+
+        <div class="city" aria-hidden="true">
+          <!-- IMPORTANT: replace this SVG with the exported 3D city illustration from Figma
+               (Node 1:119) for pixel-exact fidelity. -->
+          <svg viewBox="0 0 389 386" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="platformTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#9ff0dd" stop-opacity="0.55"/>
+                <stop offset="1" stop-color="#0b8a78" stop-opacity="0.35"/>
+              </linearGradient>
+              <linearGradient id="platformSide" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0b4f46" stop-opacity="0.9"/>
+                <stop offset="1" stop-color="#012a25" stop-opacity="0.95"/>
+              </linearGradient>
+              <linearGradient id="bldg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#bff7ea" stop-opacity="0.85"/>
+                <stop offset="1" stop-color="#2aa892" stop-opacity="0.75"/>
+              </linearGradient>
+              <radialGradient id="cityGlow" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#72d8c3" stop-opacity="0.6"/>
+                <stop offset="1" stop-color="#72d8c3" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Floating platform -->
+            <polygon points="194,250 360,160 360,190 194,290" fill="url(#platformSide)" opacity="0.9"/>
+            <polygon points="194,290 28,190 28,160 194,250" fill="url(#platformSide)" opacity="0.9"/>
+            <polygon points="194,70 360,160 194,250 28,160" fill="url(#platformTop)" stroke="#72d8c3" stroke-opacity="0.5"/>
+
+            <!-- Roads -->
+            <polyline points="110,160 194,205 280,160" fill="none" stroke="#c7fff1" stroke-opacity="0.45" stroke-width="3"/>
+            <polyline points="194,115 194,205" fill="none" stroke="#c7fff1" stroke-opacity="0.35" stroke-width="2"/>
+
+            <!-- Park patches -->
+            <polygon points="60,160 110,135 135,150 85,175" fill="#10b981" fill-opacity="0.55"/>
+            <polygon points="262,140 312,165 290,180 240,155" fill="#10b981" fill-opacity="0.45"/>
+
+            <!-- Buildings (isometric blocks) -->
+            <g fill="url(#bldg)" stroke="#e6fff8" stroke-opacity="0.35">
+              <polygon points="150,120 170,110 170,80 150,90"/>
+              <polygon points="170,110 190,100 190,70 170,80"/>
+              <polygon points="150,120 130,110 130,90 150,100"/>
+              <polygon points="210,130 230,120 230,92 210,102"/>
+              <polygon points="230,120 250,110 250,84 230,94"/>
+              <polygon points="210,130 190,120 190,96 210,106"/>
+              <polygon points="120,150 140,140 140,116 120,126"/>
+              <polygon points="250,160 268,150 268,126 250,136"/>
+              <polygon points="176,168 196,158 196,128 176,138"/>
+              <polygon points="196,158 216,148 216,118 196,128"/>
+            </g>
+
+            <!-- Glowing core -->
+            <ellipse cx="194" cy="150" rx="120" ry="60" fill="url(#cityGlow)" opacity="0.45"/>
+          </svg>
+        </div>
+
+        <!-- Floating category markers -->
+        <span class="marker marker-5" aria-hidden="true"><span class="icon">location_on</span></span>
+        <span class="marker marker-2" aria-hidden="true"><span class="icon">lightbulb</span></span>
+        <span class="marker marker-1" aria-hidden="true"><span class="icon">construction</span></span>
+        <span class="marker marker-6" aria-hidden="true"><span class="icon">warning</span></span>
+        <span class="marker marker-3" aria-hidden="true"><span class="icon">delete</span></span>
+        <span class="marker marker-4" aria-hidden="true"><span class="icon">water_drop</span></span>
+      </section>
+
+      <!-- RIGHT: issue category carousel + display typography -->
+      <section class="col-right" aria-labelledby="categories-label">
+        <div class="carousel">
+          <div class="carousel-head">
+            <span class="eyebrow" id="categories-label">Issue categories</span>
+            <div class="arrows">
+              <button class="arrow-btn" type="button" id="prev-cat" aria-label="Previous issue categories">
+                <span class="icon" aria-hidden="true">arrow_back</span>
+              </button>
+              <button class="arrow-btn" type="button" id="next-cat" aria-label="Next issue categories">
+                <span class="icon" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="track" id="category-track" role="listbox" aria-label="Issue categories">
+            <button class="card is-selected" type="button" role="option" aria-selected="true"
+                    data-category="Potholes & Damaged Roads"
+                    data-kicker="Roadways" data-title="Road Damage"
+                    data-desc="Pinpoint potholes, cracked pavement, or damaged curbs for rapid dispatch."
+                    data-icon="construction" data-color="#f97316" data-glow="rgba(249,115,22,0.55)">
+              <span class="card-art"><span class="icon" aria-hidden="true">construction</span></span>
+              <span class="card-kicker">Roadways</span>
+              <span class="card-title">Road Damage</span>
+              <span class="card-desc">Report potholes and damaged roads.</span>
+            </button>
+
+            <button class="card" type="button" role="option" aria-selected="false"
+                    data-category="Overflowing Garbage"
+                    data-kicker="Sanitation" data-title="Waste Management"
+                    data-desc="Report overflowing garbage bins and waste piling up on public land."
+                    data-icon="delete" data-color="#10b981" data-glow="rgba(16,185,129,0.55)">
+              <span class="card-art"><span class="icon" aria-hidden="true">delete</span></span>
+              <span class="card-kicker">Sanitation</span>
+              <span class="card-title">Waste Management</span>
+              <span class="card-desc">Report overflowing garbage bins.</span>
+            </button>
+
+            <button class="card" type="button" role="option" aria-selected="false"
+                    data-category="Broken Streetlight"
+                    data-kicker="Lighting" data-title="Streetlights"
+                    data-desc="Flag dark, flickering or damaged streetlights in your neighbourhood."
+                    data-icon="lightbulb" data-color="#facc15" data-glow="rgba(250,204,21,0.5)">
+              <span class="card-art"><span class="icon" aria-hidden="true">lightbulb</span></span>
+              <span class="card-kicker">Lighting</span>
+              <span class="card-title">Streetlights</span>
+              <span class="card-desc">Report broken or dark streetlights.</span>
+            </button>
+
+            <button class="card" type="button" role="option" aria-selected="false"
+                    data-category="Water Leakage"
+                    data-kicker="Water" data-title="Water Issues"
+                    data-desc="Report leaking pipes, burst mains or water pooling on the street."
+                    data-icon="water_drop" data-color="#38bdf8" data-glow="rgba(56,189,248,0.5)">
+              <span class="card-art"><span class="icon" aria-hidden="true">water_drop</span></span>
+              <span class="card-kicker">Water</span>
+              <span class="card-title">Water Issues</span>
+              <span class="card-desc">Report water leakage on public roads.</span>
+            </button>
+
+            <button class="card" type="button" role="option" aria-selected="false"
+                    data-category="Drainage & Sewage"
+                    data-kicker="Drainage" data-title="Drainage & Sewage"
+                    data-desc="Blocked drains, sewage overflow and flooded gullies."
+                    data-icon="plumbing" data-color="#72d8c3" data-glow="rgba(114,216,195,0.5)">
+              <span class="card-art"><span class="icon" aria-hidden="true">plumbing</span></span>
+              <span class="card-kicker">Drainage</span>
+              <span class="card-title">Drainage &amp; Sewage</span>
+              <span class="card-desc">Report blocked drains and sewage overflow.</span>
+            </button>
+
+            <button class="card" type="button" role="option" aria-selected="false"
+                    data-category="Damaged Public Property"
+                    data-kicker="Property" data-title="Public Property"
+                    data-desc="Report damaged benches, signs, fences or other public property."
+                    data-icon="domain" data-color="#a78bfa" data-glow="rgba(167,139,250,0.5)">
+              <span class="card-art"><span class="icon" aria-hidden="true">domain</span></span>
+              <span class="card-kicker">Property</span>
+              <span class="card-title">Public Property</span>
+              <span class="card-desc">Report damaged public property.</span>
+            </button>
+          </div>
+
+          <div class="detail-bar" id="detail-bar">
+            <div>
+              <p class="detail-title" id="detail-title">Road Damage Selected</p>
+              <p class="detail-desc" id="detail-desc">Pinpoint potholes, cracked pavement, or damaged curbs for rapid dispatch.</p>
+            </div>
+            <button class="pill btn-report-cat" type="button" id="report-selected">
+              <span id="report-selected-label">Report Road Damage</span>
+              <span class="icon" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="display-type">
+          <h2>Your City.<span>Your Voice.</span></h2>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Issue report form (modal) -->
+  <div class="modal-backdrop" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-title">
+    <div class="modal">
+      <button class="modal-close" type="button" id="close-report" aria-label="Close report form">
+        <span class="icon" aria-hidden="true">close</span>
+      </button>
+
+      <h2 id="report-title">Report an <span>Issue</span></h2>
+      <p class="modal-sub">Tell us what needs fixing. Every report goes straight to your local civic team.</p>
+
+      <form id="report-form" novalidate>
+        <div class="form-grid">
+          <div class="field" id="field-name">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" placeholder="Your full name" autocomplete="name" maxlength="100" />
+            <span class="field-error" data-error-for="name"></span>
+          </div>
+
+          <div class="field" id="field-email">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="150" />
+            <span class="field-error" data-error-for="email"></span>
+          </div>
+
+          <div class="field" id="field-phone">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel" maxlength="30" />
+            <span class="field-error" data-error-for="phone"></span>
+          </div>
+
+          <div class="field" id="field-category">
+            <label for="category">Issue category</label>
+            <select id="category" name="category">
+              <option value="">Select a category</option>
+              <option value="Potholes &amp; Damaged Roads">Potholes &amp; Damaged Roads</option>
+              <option value="Overflowing Garbage">Overflowing Garbage</option>
+              <option value="Broken Streetlight">Broken Streetlight</option>
+              <option value="Water Leakage">Water Leakage</option>
+              <option value="Drainage &amp; Sewage">Drainage &amp; Sewage</option>
+              <option value="Damaged Public Property">Damaged Public Property</option>
+            </select>
+            <span class="field-error" data-error-for="category"></span>
+          </div>
+
+          <div class="field full" id="field-location">
+            <label for="location">Location</label>
+            <input id="location" name="location" type="text" placeholder="Street, landmark or area" maxlength="200" />
+            <span class="field-error" data-error-for="location"></span>
+          </div>
+
+          <div class="field full" id="field-description">
+            <label for="description">Issue description</label>
+            <textarea id="description" name="description" placeholder="Describe the problem: what it is, how big it is, and any safety risk." maxlength="2000"></textarea>
+            <span class="char-count" id="char-count">0 / 2000</span>
+            <span class="field-error" data-error-for="description"></span>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+          <button class="pill submit-btn" type="submit" id="submit-btn">Submit Report</button>
+          <p class="form-note">Reports are sent to CivicFix. Please do not include sensitive personal information in the description.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* ---------- Configuration ---------- */
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxFBKEuyjwaNu9RuvSMyOls8kMep4kamhlOKremaxl7fICOaSY83gCp3TLTnWVBHjp0NQ/exec";
+
+    /* ---------- Element references ---------- */
+    const form = document.getElementById("report-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const statusBox = document.getElementById("form-status");
+    const modal = document.getElementById("report-modal");
+    const openBtn = document.getElementById("open-report");
+    const closeBtn = document.getElementById("close-report");
+    const track = document.getElementById("category-track");
+    const prevBtn = document.getElementById("prev-cat");
+    const nextBtn = document.getElementById("next-cat");
+    const descriptionField = document.getElementById("description");
+    const charCount = document.getElementById("char-count");
+    const categorySelect = document.getElementById("category");
+
+    let isSubmitting = false;
+    let lastFocused = null;
+
+    /* ---------- Issue category carousel ---------- */
+    const cards = Array.from(track.querySelectorAll(".card"));
+
+    function selectCard(card) {
+      cards.forEach((c) => {
+        const selected = c === card;
+        c.classList.toggle("is-selected", selected);
+        c.setAttribute("aria-selected", String(selected));
+      });
+
+      document.getElementById("detail-title").textContent = card.dataset.title + " Selected";
+      document.getElementById("detail-desc").textContent = card.dataset.desc;
+      document.getElementById("report-selected-label").textContent = "Report " + card.dataset.title;
+      document.getElementById("report-selected").dataset.category = card.dataset.category;
+    }
+
+    function scrollByCard(direction) {
+      const step = cards[0].getBoundingClientRect().width + 16;
+      track.scrollBy({ left: direction * step, behavior: "smooth" });
+    }
+
+    cards.forEach((card) => {
+      card.style.setProperty("--card-color", card.dataset.color);
+      card.style.setProperty("--card-glow", card.dataset.glow);
+      card.querySelector(".card-art .icon").textContent = card.dataset.icon;
+
+      card.addEventListener("click", () => {
+        selectCard(card);
+      });
+    });
+
+    prevBtn.addEventListener("click", () => scrollByCard(-1));
+    nextBtn.addEventListener("click", () => scrollByCard(1));
+
+    document.getElementById("report-selected").addEventListener("click", () => {
+      const selected = cards.find((c) => c.classList.contains("is-selected"));
+      openReportForm(selected ? selected.dataset.category : "");
+    });
+
+    /* ---------- Report form: open / close ---------- */
+    function openReportForm(presetCategory) {
+      lastFocused = document.activeElement;
+      if (presetCategory) {
+        categorySelect.value = presetCategory;
+      }
+      modal.classList.add("is-open");
+      document.body.style.overflow = "hidden";
+      setTimeout(() => document.getElementById("name").focus(), 50);
+    }
+
+    function closeReportForm() {
+      if (isSubmitting) return;
+      modal.classList.remove("is-open");
+      document.body.style.overflow = "";
+      if (lastFocused) lastFocused.focus();
+    }
+
+    openBtn.addEventListener("click", () => openReportForm(""));
+    closeBtn.addEventListener("click", closeReportForm);
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeReportForm();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("is-open")) closeReportForm();
+    });
+
+    /* ---------- Character counter ---------- */
+    function updateCharCount() {
+      charCount.textContent = descriptionField.value.length + " / 2000";
+    }
+    descriptionField.addEventListener("input", updateCharCount);
+    updateCharCount();
+
+    /* ---------- Validation ---------- */
+    const FIELD_RULES = {
+      name: { label: "Name", required: true, max: 100 },
+      email: { label: "Email", required: true, max: 150 },
+      phone: { label: "Phone", required: true, max: 30 },
+      category: { label: "Issue category", required: true },
+      description: { label: "Issue description", required: true, max: 2000 },
+      location: { label: "Location", required: true, max: 200 }
+    };
+
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    function isValidPhone(value) {
+      const digits = value.replace(/\D/g, "");
+      return digits.length >= 7 && digits.length <= 15 && /^[+\d\s()-]+$/.test(value);
+    }
+
+    function getValues() {
+      return {
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        phone: form.phone.value.trim(),
+        category: form.category.value.trim(),
+        description: form.description.value.trim(),
+        location: form.location.value.trim()
+      };
+    }
+
+    function setFieldError(key, message) {
+      const wrapper = document.getElementById("field-" + key);
+      const errorEl = wrapper.querySelector("[data-error-for='" + key + "']");
+      wrapper.classList.toggle("has-error", Boolean(message));
+      errorEl.textContent = message || "";
+    }
+
+    function clearAllErrors() {
+      Object.keys(FIELD_RULES).forEach((key) => setFieldError(key, ""));
+    }
+
+    function validate(values) {
+      clearAllErrors();
+      let firstInvalid = null;
+      let valid = true;
+
+      Object.keys(FIELD_RULES).forEach((key) => {
+        const rule = FIELD_RULES[key];
+        const value = values[key];
+        let message = "";
+
+        if (rule.required && !value) {
+          message = rule.label + " is required.";
+        } else if (rule.max && value.length > rule.max) {
+          message = rule.label + " must be " + rule.max + " characters or fewer.";
+        } else if (key === "email" && !isValidEmail(value)) {
+          message = "Please enter a valid email address.";
+        } else if (key === "phone" && !isValidPhone(value)) {
+          message = "Please enter a valid phone number.";
+        }
+
+        if (message) {
+          valid = false;
+          setFieldError(key, message);
+          if (!firstInvalid) firstInvalid = form.elements[key];
+        }
+      });
+
+      if (firstInvalid) firstInvalid.focus();
+      return valid;
+    }
+
+    ["name", "email", "phone", "category", "location", "description"].forEach((key) => {
+      form.elements[key].addEventListener("input", () => setFieldError(key, ""));
+      form.elements[key].addEventListener("change", () => setFieldError(key, ""));
+    });
+
+    /* ---------- Status messages ---------- */
+    function showStatus(type, message) {
+      statusBox.className = "form-status is-visible " + type;
+      statusBox.textContent = message;
+    }
+
+    function hideStatus() {
+      statusBox.className = "form-status";
+      statusBox.textContent = "";
+    }
+
+    function setSubmitting(state) {
+      isSubmitting = state;
+      submitBtn.disabled = state;
+      submitBtn.textContent = state ? "Sending report..." : "Submit Report";
+    }
+
+    function showSuccess() {
+      setSubmitting(false);
+      form.reset();
+      updateCharCount();
+      clearAllErrors();
+      showStatus("success", "Thank you! Your report has been sent to CivicFix.");
+    }
+
+    function showError() {
+      setSubmitting(false);
+      showStatus("error", "We couldn't send your report. Please check your connection and try again.");
+    }
+
+    /* ---------- Submission ---------- */
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      // Prevent duplicate submissions while a request is in progress.
+      if (isSubmitting) return;
+
+      hideStatus();
+
+      const values = getValues();
+      if (!validate(values)) {
+        showStatus("error", "Please fix the highlighted fields and try again.");
+        return;
+      }
+
+      setSubmitting(true);
+
+      const { name, email, phone, category, description, location } = values;
+      const url = SCRIPT_URL + "?" + new URLSearchParams({ name, email, phone, category, description, location });
+
+      fetch(url, { method: "GET", mode: "no-cors" })
+        .then(() => showSuccess())
+        .catch(() => showError());
+    });
+  </script>
+</body>
+</html>
